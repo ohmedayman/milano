@@ -1,0 +1,404 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>لوحة التحكم - ميلانو F16</title>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;900&display=swap" rel="stylesheet">
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+body{font-family:'Cairo',sans-serif;background:#0a0a0f;color:#e0e0e0;min-height:100vh}
+.login-page{display:flex;align-items:center;justify-content:center;min-height:100vh;background:linear-gradient(135deg,#0a0a0f,#1a1a2e 50%,#16213e)}
+.login-box{background:rgba(255,255,255,.03);border:1px solid rgba(255,255,255,.08);border-radius:20px;padding:48px 40px;width:420px;max-width:95%}
+.login-box .lp{text-align:center;margin-bottom:24px}.login-box .lp img{height:80px;border-radius:12px}
+.login-box h1{text-align:center;margin-bottom:8px;font-size:28px;background:linear-gradient(135deg,#4ade80,#facc15);-webkit-background-clip:text;-webkit-text-fill-color:transparent}
+.login-box>p{text-align:center;color:#888;margin-bottom:32px;font-size:14px}
+.fg{margin-bottom:20px}.fg label{display:block;margin-bottom:6px;font-size:13px;color:#aaa}
+.fg input,.fg textarea,.fg select{width:100%;padding:12px 16px;background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.1);border-radius:10px;color:#fff;font-family:inherit;font-size:15px;transition:.3s}
+.fg textarea{resize:vertical;min-height:80px}.fg input:focus,.fg textarea:focus{outline:none;border-color:#4ade80}
+.lbtn{width:100%;padding:14px;background:linear-gradient(135deg,#22c55e,#16a34a);color:#fff;border:none;border-radius:10px;font-family:inherit;font-size:16px;font-weight:700;cursor:pointer;transition:.3s}
+.lbtn:hover{transform:translateY(-2px);box-shadow:0 8px 30px rgba(34,197,94,.3)}
+.lerr{color:#ef4444;text-align:center;margin-top:12px;font-size:13px;display:none}
+.dashboard{display:none;min-height:100vh}.dashboard.active{display:flex}
+.sidebar{width:260px;background:rgba(255,255,255,.02);border-left:1px solid rgba(255,255,255,.06);padding:24px 0;position:fixed;top:0;right:0;height:100vh;overflow-y:auto;z-index:100}
+.sidebar-header{padding:0 20px 24px;border-bottom:1px solid rgba(255,255,255,.06);text-align:center}
+.sidebar-header img{height:50px;border-radius:10px;margin-bottom:8px}
+.sidebar-header h2{font-size:16px;background:linear-gradient(135deg,#4ade80,#facc15);-webkit-background-clip:text;-webkit-text-fill-color:transparent}
+.sidebar-nav{padding:16px 0}.sidebar-nav a{display:flex;align-items:center;gap:12px;padding:12px 24px;color:#888;text-decoration:none;font-size:14px;transition:.2s;border-right:3px solid transparent;cursor:pointer}
+.sidebar-nav a:hover{color:#fff;background:rgba(255,255,255,.03)}.sidebar-nav a.active{color:#4ade80;background:rgba(74,222,128,.05);border-right-color:#4ade80}
+.sidebar-nav a i{width:20px;text-align:center}
+.sidebar-footer{padding:16px 24px;border-top:1px solid rgba(255,255,255,.06);position:absolute;bottom:0;width:100%}
+.sidebar-footer a{display:flex;align-items:center;gap:10px;color:#888;text-decoration:none;font-size:13px;padding:8px 0;transition:.2s;cursor:pointer}
+.sidebar-footer a:hover{color:#ef4444}
+.main-content{margin-right:260px;flex:1;padding:32px;min-height:100vh}
+.top-bar{display:flex;justify-content:space-between;align-items:center;margin-bottom:32px}.top-bar h1{font-size:24px;font-weight:700}
+.btn{padding:10px 20px;border-radius:10px;border:none;font-family:inherit;font-size:13px;font-weight:600;cursor:pointer;transition:.2s;display:inline-flex;align-items:center;gap:8px}
+.btn-primary{background:linear-gradient(135deg,#22c55e,#16a34a);color:#fff}.btn-primary:hover{transform:translateY(-1px);box-shadow:0 4px 20px rgba(34,197,94,.3)}
+.btn-danger{background:rgba(239,68,68,.15);color:#ef4444;border:1px solid rgba(239,68,68,.2)}.btn-danger:hover{background:rgba(239,68,68,.3)}
+.btn-secondary{background:rgba(255,255,255,.05);color:#aaa;border:1px solid rgba(255,255,255,.1)}.btn-secondary:hover{background:rgba(255,255,255,.1);color:#fff}
+.btn-sm{padding:6px 14px;font-size:12px}
+.card{background:rgba(255,255,255,.03);border:1px solid rgba(255,255,255,.06);border-radius:16px;padding:24px;margin-bottom:20px}
+.stats-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:16px;margin-bottom:24px}
+.stat-card{background:rgba(255,255,255,.03);border:1px solid rgba(255,255,255,.06);border-radius:14px;padding:20px}
+.stat-card .icon{width:44px;height:44px;border-radius:12px;display:flex;align-items:center;justify-content:center;font-size:18px;margin-bottom:12px}
+.stat-card .icon.green{background:rgba(74,222,128,.1);color:#4ade80}
+.stat-card .icon.yellow{background:rgba(250,204,21,.1);color:#facc15}
+.stat-card .icon.blue{background:rgba(96,165,250,.1);color:#60a5fa}
+.stat-card .icon.purple{background:rgba(192,132,252,.1);color:#c084fc}
+.stat-card .value{font-size:28px;font-weight:900;margin-bottom:4px}.stat-card .label{font-size:12px;color:#888}
+.form-row{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.table-wrap{overflow-x:auto}table{width:100%;border-collapse:collapse}
+table th{text-align:right;padding:12px 16px;font-size:12px;color:#888;font-weight:600;border-bottom:1px solid rgba(255,255,255,.06)}
+table td{padding:12px 16px;font-size:13px;border-bottom:1px solid rgba(255,255,255,.04)}
+.sec{display:none}.sec.active{display:block}
+.modal-bg{display:none;position:fixed;inset:0;background:rgba(0,0,0,.7);z-index:200;align-items:center;justify-content:center}.modal-bg.active{display:flex}
+.modal{background:#1a1a2e;border:1px solid rgba(255,255,255,.08);border-radius:20px;padding:32px;width:520px;max-width:95%;max-height:90vh;overflow-y:auto}
+.modal h2{font-size:18px;margin-bottom:20px}.modal-act{display:flex;gap:12px;margin-top:24px}
+.toast{position:fixed;bottom:24px;left:24px;background:#22c55e;color:#fff;padding:14px 24px;border-radius:12px;font-size:14px;font-weight:600;z-index:300;transform:translateY(100px);opacity:0;transition:.4s;display:flex;align-items:center;gap:10px}
+.toast.show{transform:translateY(0);opacity:1}.toast.error{background:#ef4444}
+input[type="color"]{-webkit-appearance:none;border:none;width:40px;height:40px;border-radius:8px;cursor:pointer;background:none}
+input[type="color"]::-webkit-color-swatch-wrapper{padding:0}input[type="color"]::-webkit-color-swatch{border:2px solid rgba(255,255,255,.1);border-radius:6px}
+::-webkit-scrollbar{width:6px}::-webkit-scrollbar-track{background:transparent}::-webkit-scrollbar-thumb{background:rgba(255,255,255,.1);border-radius:3px}
+@media(max-width:768px){.sidebar{width:100%;height:auto;position:relative;border-left:none;border-bottom:1px solid rgba(255,255,255,.06)}.sidebar-footer{position:relative}.main-content{margin-right:0;padding:20px}.form-row{grid-template-columns:1fr}.stats-grid{grid-template-columns:1fr 1fr}.dashboard.active{flex-direction:column}}
+</style>
+</head>
+<body>
+
+<div class="login-page" id="loginPage">
+  <div class="login-box">
+    <div class="lp"><img src="logo.webp" alt="Logo"></div>
+    <h1>لوحة التحكم</h1>
+    <p>ميلانو F16</p>
+    <div class="fg"><label>المستخدم</label><input type="text" id="loginUser" value="admin"></div>
+    <div class="fg"><label>كلمة المرور</label><input type="password" id="loginPass" value="milano2025"></div>
+    <button class="lbtn" id="loginBtn"><i class="fas fa-sign-in-alt"></i> دخول</button>
+    <div class="lerr" id="loginError">بيانات غير صحيحة</div>
+  </div>
+</div>
+
+<div class="dashboard" id="dashboard">
+  <aside class="sidebar">
+    <div class="sidebar-header"><img src="logo.webp" alt="Logo"><h2>ميلانو F16</h2></div>
+    <nav class="sidebar-nav" id="sideNav">
+      <a class="active" data-s="overview"><i class="fas fa-chart-pie"></i> نظرة عامة</a>
+      <a data-s="company"><i class="fas fa-building"></i> معلومات الشركة</a>
+      <a data-s="hero"><i class="fas fa-star"></i> الصفحة الرئيسية</a>
+      <a data-s="products"><i class="fas fa-box-open"></i> المنتجات</a>
+      <a data-s="about"><i class="fas fa-info-circle"></i> من نحن</a>
+      <a data-s="contact"><i class="fas fa-phone"></i> التواصل</a>
+      <a data-s="settings"><i class="fas fa-cog"></i> الإعدادات</a>
+    </nav>
+    <div class="sidebar-footer">
+      <a id="viewSite"><i class="fas fa-external-link-alt"></i> مشاهدة الموقع</a>
+      <a id="logoutBtn"><i class="fas fa-sign-out-alt"></i> خروج</a>
+    </div>
+  </aside>
+  <main class="main-content">
+    <div class="sec active" id="sec-overview">
+      <div class="top-bar"><h1>نظرة عامة</h1><button class="btn btn-primary" id="saveBtn"><i class="fas fa-save"></i> حفظ</button></div>
+      <div class="stats-grid">
+        <div class="stat-card"><div class="icon green"><i class="fas fa-box-open"></i></div><div class="value" id="statProducts">0</div><div class="label">منتج</div></div>
+        <div class="stat-card"><div class="icon yellow"><i class="fas fa-phone"></i></div><div class="value" id="statPhone">-</div><div class="label">رقم التليفون</div></div>
+        <div class="stat-card"><div class="icon blue"><i class="fas fa-globe"></i></div><div class="value" id="statLang">العربية</div><div class="label">اللغة</div></div>
+        <div class="stat-card"><div class="icon purple"><i class="fas fa-clock"></i></div><div class="value" id="statLastSave">-</div><div class="label">آخر حفظ</div></div>
+      </div>
+      <div class="card">
+        <h3 style="margin-bottom:16px">إجراءات سريعة</h3>
+        <div style="display:flex;gap:12px;flex-wrap:wrap">
+          <button class="btn btn-primary" id="goProducts"><i class="fas fa-plus"></i> إضافة منتج</button>
+          <button class="btn btn-secondary" id="goHero"><i class="fas fa-edit"></i> تعديل الواجهة</button>
+          <button class="btn btn-secondary" id="exportBtn"><i class="fas fa-download"></i> تصدير</button>
+          <label class="btn btn-secondary" style="cursor:pointer"><i class="fas fa-upload"></i> استيراد<input type="file" id="importFile" accept=".json" style="display:none"></label>
+        </div>
+      </div>
+    </div>
+    <div class="sec" id="sec-company">
+      <div class="top-bar"><h1>معلومات الشركة</h1><button class="btn btn-primary" id="saveBtn2"><i class="fas fa-save"></i> حفظ</button></div>
+      <div class="card">
+        <div class="form-row"><div class="fg"><label>اسم الشركة (عربي)</label><input type="text" id="cNameAr"></div><div class="fg"><label>اسم الشركة (إنجليزي)</label><input type="text" id="cNameEn"></div></div>
+        <div class="fg"><label>وصف الشركة (عربي)</label><textarea id="cDescAr" rows="2"></textarea></div>
+        <div class="fg"><label>وصف الشركة (إنجليزي)</label><textarea id="cDescEn" rows="2"></textarea></div>
+      </div>
+    </div>
+    <div class="sec" id="sec-hero">
+      <div class="top-bar"><h1>الصفحة الرئيسية</h1><button class="btn btn-primary" id="saveBtn3"><i class="fas fa-save"></i> حفظ</button></div>
+      <div class="card">
+        <div class="form-row"><div class="fg"><label>الشارة (عربي)</label><input type="text" id="hBadgeAr"></div><div class="fg"><label>الشارة (إنجليزي)</label><input type="text" id="hBadgeEn"></div></div>
+        <div class="form-row"><div class="fg"><label>العنوان 1 (عربي)</label><input type="text" id="hT1Ar"></div><div class="fg"><label>العنوان 1 (إنجليزي)</label><input type="text" id="hT1En"></div></div>
+        <div class="form-row"><div class="fg"><label>العنوان 2 (عربي)</label><input type="text" id="hT2Ar"></div><div class="fg"><label>العنوان 2 (إنجليزي)</label><input type="text" id="hT2En"></div></div>
+        <div class="form-row"><div class="fg"><label>العنوان 3 (عربي)</label><input type="text" id="hT3Ar"></div><div class="fg"><label>العنوان 3 (إنجليزي)</label><input type="text" id="hT3En"></div></div>
+        <div class="form-row"><div class="fg"><label>الوصف (عربي)</label><textarea id="hDescAr" rows="2"></textarea></div><div class="fg"><label>الوصف (إنجليزي)</label><textarea id="hDescEn" rows="2"></textarea></div></div>
+        <h3 style="margin:20px 0 16px">الإحصائيات</h3>
+        <div class="form-row"><div class="fg"><label>رقم 1</label><input type="text" id="hS1"></div><div class="fg"><label>وصف 1 (عربي)</label><input type="text" id="hS1L"></div></div>
+        <div class="form-row"><div class="fg"><label>رقم 2</label><input type="text" id="hS2"></div><div class="fg"><label>وصف 2 (عربي)</label><input type="text" id="hS2L"></div></div>
+        <div class="form-row"><div class="fg"><label>رقم 3</label><input type="text" id="hS3"></div><div class="fg"><label>وصف 3 (عربي)</label><input type="text" id="hS3L"></div></div>
+      </div>
+    </div>
+    <div class="sec" id="sec-products">
+      <div class="top-bar"><h1>المنتجات</h1><button class="btn btn-primary" id="addProdBtn"><i class="fas fa-plus"></i> إضافة منتج</button></div>
+      <div class="card"><div class="table-wrap"><table><thead><tr><th>الأيقونة</th><th>عربي</th><th>إنجليزي</th><th>إجراءات</th></tr></thead><tbody id="pTable"></tbody></table></div></div>
+    </div>
+    <div class="sec" id="sec-about">
+      <div class="top-bar"><h1>من نحن</h1><button class="btn btn-primary" id="saveBtn4"><i class="fas fa-save"></i> حفظ</button></div>
+      <div class="card">
+        <div class="form-row"><div class="fg"><label>العنوان الفرعي (عربي)</label><input type="text" id="aTagAr"></div><div class="fg"><label>العنوان الفرعي (إنجليزي)</label><input type="text" id="aTagEn"></div></div>
+        <div class="form-row"><div class="fg"><label>العنوان الرئيسي (عربي)</label><input type="text" id="aTitleAr"></div><div class="fg"><label>العنوان الرئيسي (إنجليزي)</label><input type="text" id="aTitleEn"></div></div>
+        <div class="form-row"><div class="fg"><label>الوصف (عربي)</label><textarea id="aSubAr" rows="2"></textarea></div><div class="fg"><label>الوصف (إنجليزي)</label><textarea id="aSubEn" rows="2"></textarea></div></div>
+        <div class="form-row"><div class="fg"><label>النص الأول (عربي)</label><textarea id="aT1Ar" rows="3"></textarea></div><div class="fg"><label>النص الأول (إنجليزي)</label><textarea id="aT1En" rows="3"></textarea></div></div>
+        <div class="form-row"><div class="fg"><label>النص الثاني (عربي)</label><textarea id="aT2Ar" rows="3"></textarea></div><div class="fg"><label>النص الثاني (إنجليزي)</label><textarea id="aT2En" rows="3"></textarea></div></div>
+        <div class="fg"><label>سنوات الخبرة</label><input type="text" id="aYears" style="width:120px"></div>
+      </div>
+    </div>
+    <div class="sec" id="sec-contact">
+      <div class="top-bar"><h1>بيانات التواصل</h1><button class="btn btn-primary" id="saveBtn5"><i class="fas fa-save"></i> حفظ</button></div>
+      <div class="card">
+        <div class="form-row"><div class="fg"><label>الواتساب</label><input type="text" id="coPhone"></div><div class="fg"><label>البريد</label><input type="email" id="coEmail"></div></div>
+        <div class="form-row"><div class="fg"><label>العنوان (عربي)</label><input type="text" id="coAddrAr"></div><div class="fg"><label>العنوان (إنجليزي)</label><input type="text" id="coAddrEn"></div></div>
+        <div class="fg"><label>فيسبوك</label><input type="url" id="coFb"></div>
+      </div>
+    </div>
+    <div class="sec" id="sec-settings">
+      <div class="top-bar"><h1>الإعدادات</h1><button class="btn btn-primary" id="saveBtn6"><i class="fas fa-save"></i> حفظ</button></div>
+      <div class="card">
+        <div class="form-row">
+          <div class="fg"><label>اللغة</label><select id="sLang"><option value="ar">العربية</option><option value="en">English</option></select></div>
+          <div class="fg"><label>اللون</label><div style="display:flex;gap:10px;align-items:center"><input type="color" id="sColor" value="#22c55e"><span id="sColorHex">#22c55e</span></div></div>
+        </div>
+        <div class="fg"><label>واتساب</label><input type="text" id="sWhatsApp" style="width:300px"></div>
+      </div>
+      <div class="card">
+        <h3 style="margin-bottom:16px">نسخ احتياطي</h3>
+        <div style="display:flex;gap:12px;flex-wrap:wrap">
+          <button class="btn btn-primary" id="exportBtn2"><i class="fas fa-download"></i> تصدير</button>
+          <label class="btn btn-secondary" style="cursor:pointer"><i class="fas fa-upload"></i> استيراد<input type="file" id="importFile2" accept=".json" style="display:none"></label>
+          <button class="btn btn-danger" id="resetBtn"><i class="fas fa-trash"></i> مسح الكل</button>
+        </div>
+      </div>
+    </div>
+  </main>
+</div>
+
+<div class="modal-bg" id="pModal">
+  <div class="modal">
+    <h2 id="pModalTitle">إضافة منتج</h2>
+    <input type="hidden" id="pEditIdx" value="-1">
+    <div class="form-row"><div class="fg"><label>عربي</label><input type="text" id="pNameAr"></div><div class="fg"><label>إنجليزي</label><input type="text" id="pNameEn"></div></div>
+    <div class="form-row"><div class="fg"><label>الوصف (عربي)</label><textarea id="pDescAr" rows="2"></textarea></div><div class="fg"><label>الوصف (إنجليزي)</label><textarea id="pDescEn" rows="2"></textarea></div></div>
+    <div class="form-row"><div class="fg"><label>أيقونة</label><input type="text" id="pIcon" placeholder="fa-bug"><div style="font-size:11px;color:#666;margin-top:4px">fa-bug, fa-bed, fa-fly, fa-mosquito, fa-cow</div></div><div class="fg"><label>اللون</label><input type="color" id="pColor" value="#22c55e"></div></div>
+    <div class="modal-act"><button class="btn btn-primary" id="saveProdBtn"><i class="fas fa-save"></i> حفظ</button><button class="btn btn-secondary" id="closeModalBtn"><i class="fas fa-times"></i> إلغاء</button></div>
+  </div>
+</div>
+
+<div class="toast" id="toast"><i class="fas fa-check-circle"></i> <span id="toastMsg"></span></div>
+
+<script>
+var DEFAULT = {company:{nameAr:'ميلانو F16',nameEn:'Milano F16',descAr:'شركة رائدة في مجال المبيدات الحشرية',descEn:'Leading Pesticide Company',logo:'logo.webp'},hero:{badgeAr:'شركة رائدة في مجال المبيدات الحشرية',badgeEn:'Leading Pesticide Company',title1Ar:'حماية لعائلتك',title1En:'Protection for',title2Ar:'ميلانو F16',title2En:'Milano F16',title3Ar:'للمبيدات الحشرية',title3En:'for Pesticides',descAr:'نقدم أجود المبيدات الحشرية الآمنة على الأطفال وعديمة الرائحة.',descEn:'We provide the finest pesticides safe for children and odorless.',stat1:'15',stat1LAr:'منتج متنوع',stat2:'500',stat2LAr:'عميل سعيد',stat3:'5',stat3LAr:'سنوات خبرة'},products:[{nAr:'F16 للصراصير',nEn:'F16 for Cockroaches',dAr:'مبيد قوي وفعال للصراصير',dEn:'Powerful cockroach killer',icon:'fa-bug',color:'#22c55e',img:''},{nAr:'F22 للنمل',nEn:'F22 for Ants',dAr:'مبيد متخصص للقضاء على النمل',dEn:'Specialized ant killer',icon:'fa-bug',color:'#f59e0b',img:''},{nAr:'F35 للبق',nEn:'F35 for Bed Bugs',dAr:'مبيد فعال للبق',dEn:'Effective bed bug killer',icon:'fa-bed',color:'#3b82f6',img:''},{nAr:'رينجو للذباب',nEn:'Ringo for Flies',dAr:'مبيد فعال للذباب',dEn:'Effective fly killer',icon:'fa-fly',color:'#8b5cf6',img:''},{nAr:'الصاروخ ناموس',nEn:'Mosquito Killer',dAr:'مبيد قوي للناموس',dEn:'Powerful mosquito killer',icon:'fa-mosquito',color:'#ec4899',img:''},{nAr:'سوبر 777 للمواشي',nEn:'Super 777 for Livestock',dAr:'مبيد متخصص لحشرات المواشي',dEn:'Specialized livestock pesticide',icon:'fa-cow',color:'#10b981',img:''}],about:{tagAr:'تعرف علينا',tagEn:'Discover Us',titleAr:'من نحن',titleEn:'About Us',subAr:'نحن شركة ميلانو للمبيدات الحشرية.',subEn:'We are Milano for Pesticides.',t1Ar:'شركة ميلانو أسسها أيمن يحي.',t1En:'Founded by Ayman Yahya.',t2Ar:'نستخدم أحدث التقنيات.',t2En:'Latest technologies.',years:'5'},contact:{phone:'+201551278606',email:'info@milanof16.com',addrAr:'القاهرة، مصر',addrEn:'Cairo, Egypt',fb:'https://www.facebook.com/milanof16.22'},settings:{lang:'ar',color:'#22c55e',whatsapp:'+201551278606'}};
+var SD = null, K = 'md16';
+
+function $(id){ return document.getElementById(id); }
+function sv(id,v){ var e=$(id); if(e) e.value=v||''; }
+function gv(id){ var e=$(id); return e?e.value:''; }
+function showMsg(m,err){ var t=$('toast'),tm=$('toastMsg'); if(tm)tm.textContent=m; if(t){t.className='toast show'+(err?' error':'');setTimeout(function(){t.className='toast'},2500);} }
+
+function goTo(s){
+  document.querySelectorAll('.sec').forEach(function(x){x.classList.remove('active')});
+  var e=$('sec-'+s); if(e) e.classList.add('active');
+  document.querySelectorAll('.sidebar-nav a').forEach(function(a){a.classList.remove('active')});
+  var n=document.querySelector('.sidebar-nav a[data-s="'+s+'"]'); if(n) n.classList.add('active');
+}
+
+function doSave(){
+  readForm();
+  try{ localStorage.setItem(K,JSON.stringify(SD)); }catch(e){}
+  updStats();
+  showMsg('تم الحفظ بنجاح');
+}
+
+function updStats(){
+  var e;
+  e=$('statProducts'); if(e)e.textContent=SD.products.length;
+  e=$('statPhone'); if(e)e.textContent=SD.contact.phone||'-';
+  e=$('statLang'); if(e)e.textContent=SD.settings.lang==='ar'?'العربية':'English';
+  e=$('statLastSave'); if(e)e.textContent=new Date().toLocaleTimeString('ar-EG',{hour:'2-digit',minute:'2-digit'});
+}
+
+function fillForm(){
+  var c=SD.company,h=SD.hero,a=SD.about,co=SD.contact,s=SD.settings;
+  sv('cNameAr',c.nameAr);sv('cNameEn',c.nameEn);sv('cDescAr',c.descAr);sv('cDescEn',c.descEn);
+  sv('hBadgeAr',h.badgeAr);sv('hBadgeEn',h.badgeEn);sv('hT1Ar',h.title1Ar);sv('hT1En',h.title1En);
+  sv('hT2Ar',h.title2Ar);sv('hT2En',h.title2En);sv('hT3Ar',h.title3Ar);sv('hT3En',h.title3En);
+  sv('hDescAr',h.descAr);sv('hDescEn',h.descEn);sv('hS1',h.stat1);sv('hS1L',h.stat1LAr);
+  sv('hS2',h.stat2);sv('hS2L',h.stat2LAr);sv('hS3',h.stat3);sv('hS3L',h.stat3LAr);
+  sv('aTagAr',a.tagAr);sv('aTagEn',a.tagEn);sv('aTitleAr',a.titleAr);sv('aTitleEn',a.titleEn);
+  sv('aSubAr',a.subAr);sv('aSubEn',a.subEn);sv('aT1Ar',a.t1Ar);sv('aT1En',a.t1En);
+  sv('aT2Ar',a.t2Ar);sv('aT2En',a.t2En);sv('aYears',a.years);
+  sv('coPhone',co.phone);sv('coEmail',co.email);sv('coAddrAr',co.addrAr);sv('coAddrEn',co.addrEn);sv('coFb',co.fb);
+  var sl=$('sLang'); if(sl) sl.value=s.lang;
+  var sc=$('sColor'); if(sc) sc.value=s.color;
+  var sch=$('sColorHex'); if(sch) sch.textContent=s.color;
+  sv('sWhatsApp',s.whatsapp);
+}
+
+function readForm(){
+  var c=SD.company,h=SD.hero,a=SD.about,co=SD.contact,s=SD.settings;
+  c.nameAr=gv('cNameAr');c.nameEn=gv('cNameEn');c.descAr=gv('cDescAr');c.descEn=gv('cDescEn');
+  h.badgeAr=gv('hBadgeAr');h.badgeEn=gv('hBadgeEn');h.title1Ar=gv('hT1Ar');h.title1En=gv('hT1En');
+  h.title2Ar=gv('hT2Ar');h.title2En=gv('hT2En');h.title3Ar=gv('hT3Ar');h.title3En=gv('hT3En');
+  h.descAr=gv('hDescAr');h.descEn=gv('hDescEn');h.stat1=gv('hS1');h.stat1LAr=gv('hS1L');
+  h.stat2=gv('hS2');h.stat2LAr=gv('hS2L');h.stat3=gv('hS3');h.stat3LAr=gv('hS3L');
+  a.tagAr=gv('aTagAr');a.tagEn=gv('aTagEn');a.titleAr=gv('aTitleAr');a.titleEn=gv('aTitleEn');
+  a.subAr=gv('aSubAr');a.subEn=gv('aSubEn');a.t1Ar=gv('aT1Ar');a.t1En=gv('aT1En');
+  a.t2Ar=gv('aT2Ar');a.t2En=gv('aT2En');a.years=gv('aYears');
+  co.phone=gv('coPhone');co.email=gv('coEmail');co.addrAr=gv('coAddrAr');co.addrEn=gv('coAddrEn');co.fb=gv('coFb');
+  var sl=$('sLang'); if(sl) s.lang=sl.value;
+  var sc=$('sColor'); if(sc) s.color=sc.value;
+  s.whatsapp=gv('sWhatsApp');
+}
+
+function renderProd(){
+  var tb=$('pTable');
+  if(!tb) return;
+  tb.innerHTML='';
+  SD.products.forEach(function(p,i){
+    var tr=document.createElement('tr');
+    var ico=p.img?'<img src="'+p.img+'" style="width:40px;height:40px;border-radius:8px;object-fit:cover">':'<i class="fas '+p.icon+'" style="color:'+p.color+';font-size:22px"></i>';
+    var td1=document.createElement('td');
+    td1.innerHTML='<div style="width:44px;height:44px;border-radius:10px;background:rgba(255,255,255,.05);display:flex;align-items:center;justify-content:center">'+ico+'</div>';
+    var td2=document.createElement('td'); td2.textContent=p.nAr;
+    var td3=document.createElement('td'); td3.textContent=p.nEn;
+    var td4=document.createElement('td');
+    var bEdit=document.createElement('button');
+    bEdit.className='btn btn-secondary btn-sm';
+    bEdit.innerHTML='<i class="fas fa-edit"></i> تعديل';
+    bEdit.setAttribute('data-i',i);
+    bEdit.addEventListener('click',function(){ editProd(parseInt(this.getAttribute('data-i'))); });
+    var bDel=document.createElement('button');
+    bDel.className='btn btn-danger btn-sm';
+    bDel.innerHTML='<i class="fas fa-trash"></i> حذف';
+    bDel.setAttribute('data-i',i);
+    bDel.addEventListener('click',function(){ delProd(parseInt(this.getAttribute('data-i'))); });
+    td4.appendChild(bEdit);
+    td4.appendChild(document.createTextNode(' '));
+    td4.appendChild(bDel);
+    tr.appendChild(td1);
+    tr.appendChild(td2);
+    tr.appendChild(td3);
+    tr.appendChild(td4);
+    tb.appendChild(tr);
+  });
+}
+
+function openModal(){
+  $('pModal').classList.add('active');
+  $('pModalTitle').textContent='إضافة منتج';
+  $('pEditIdx').value='-1';
+  sv('pNameAr','');sv('pNameEn','');sv('pDescAr','');sv('pDescEn','');sv('pIcon','');
+}
+
+function closeModal(){ $('pModal').classList.remove('active'); }
+
+function editProd(i){
+  var p=SD.products[i];
+  $('pEditIdx').value=i;
+  $('pModalTitle').textContent='تعديل منتج';
+  sv('pNameAr',p.nAr);sv('pNameEn',p.nEn);sv('pDescAr',p.dAr);sv('pDescEn',p.dEn);sv('pIcon',p.icon);
+  var pc=$('pColor'); if(pc) pc.value=p.color;
+  $('pModal').classList.add('active');
+}
+
+function saveProd(){
+  var idx=parseInt($('pEditIdx').value);
+  var p={nAr:gv('pNameAr'),nEn:gv('pNameEn'),dAr:gv('pDescAr'),dEn:gv('pDescEn'),icon:gv('pIcon')||'fa-bug',color:gv('pColor')||'#22c55e',img:idx>=0&&SD.products[idx]?SD.products[idx].img:''};
+  if(idx>=0) SD.products[idx]=p; else SD.products.push(p);
+  doSave(); renderProd(); closeModal();
+}
+
+function delProd(i){
+  if(!confirm('حذف "'+SD.products[i].nAr+'؟')) return;
+  SD.products.splice(i,1);
+  doSave(); renderProd();
+}
+
+function doExport(){
+  readForm();
+  var b=new Blob([JSON.stringify(SD,null,2)],{type:'application/json'});
+  var u=URL.createObjectURL(b);
+  var a=document.createElement('a'); a.href=u; a.download='milano16.json'; a.click();
+  URL.revokeObjectURL(u); showMsg('تم التصدير');
+}
+
+function doImport(e){
+  var f=e.target.files[0]; if(!f) return;
+  var r=new FileReader();
+  r.onload=function(ev){
+    try{ SD=JSON.parse(ev.target.result); localStorage.setItem(K,JSON.stringify(SD)); fillForm(); renderProd(); updStats(); showMsg('تم الاستيراد'); }
+    catch(x){ showMsg('خطأ في الملف',true); }
+  };
+  r.readAsText(f);
+}
+
+function doReset(){
+  if(!confirm('مسح كل البيانات؟')) return;
+  localStorage.removeItem(K);
+  SD=JSON.parse(JSON.stringify(DEFAULT));
+  fillForm(); renderProd(); updStats(); showMsg('تمت إعادة التعيين');
+}
+
+function loadData(){
+  try{ var r=localStorage.getItem(K); SD=r?JSON.parse(r):JSON.parse(JSON.stringify(DEFAULT)); }
+  catch(e){ SD=JSON.parse(JSON.stringify(DEFAULT)); }
+  fillForm(); renderProd(); updStats();
+}
+
+function showDash(){ $('loginPage').style.display='none'; $('dashboard').classList.add('active'); }
+
+// ===== SETUP ALL EVENTS =====
+function setupEvents(){
+  $('loginBtn').addEventListener('click',function(){
+    if(gv('loginUser').trim()==='admin'&&gv('loginPass')==='milano2025'){
+      sessionStorage.setItem('md16','1'); showDash(); loadData();
+    }else{ $('loginError').style.display='block'; setTimeout(function(){$('loginError').style.display='none'},3000); }
+  });
+  $('loginPass').addEventListener('keydown',function(e){ if(e.key==='Enter') $('loginBtn').click(); });
+  $('loginUser').addEventListener('keydown',function(e){ if(e.key==='Enter') $('loginPass').focus(); });
+
+  document.querySelectorAll('.sidebar-nav a').forEach(function(a){
+    a.addEventListener('click',function(e){ e.preventDefault(); goTo(this.getAttribute('data-s')); });
+  });
+
+  $('logoutBtn').addEventListener('click',function(){ sessionStorage.removeItem('md16'); location.reload(); });
+  $('viewSite').addEventListener('click',function(){ window.open('index.html','_blank'); });
+
+  $('saveBtn').addEventListener('click',doSave);
+  $('saveBtn2').addEventListener('click',doSave);
+  $('saveBtn3').addEventListener('click',doSave);
+  $('saveBtn4').addEventListener('click',doSave);
+  $('saveBtn5').addEventListener('click',doSave);
+  $('saveBtn6').addEventListener('click',doSave);
+
+  $('goProducts').addEventListener('click',function(){ goTo('products'); });
+  $('goHero').addEventListener('click',function(){ goTo('hero'); });
+  $('exportBtn').addEventListener('click',doExport);
+  $('exportBtn2').addEventListener('click',doExport);
+  $('importFile').addEventListener('change',doImport);
+  $('importFile2').addEventListener('change',doImport);
+  $('resetBtn').addEventListener('click',doReset);
+
+  $('addProdBtn').addEventListener('click',openModal);
+  $('saveProdBtn').addEventListener('click',saveProd);
+  $('closeModalBtn').addEventListener('click',closeModal);
+  $('pModal').addEventListener('click',function(e){ if(e.target===$('pModal')) closeModal(); });
+
+  $('sColor').addEventListener('input',function(){ $('sColorHex').textContent=this.value; });
+}
+
+// ===== START =====
+setupEvents();
+if(sessionStorage.getItem('md16')==='1'){
+  showDash();
+}
+loadData();
+</script>
+</body>
+</html>
